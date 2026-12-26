@@ -49,12 +49,36 @@ footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 [hidden]{display:none!important}
 .hrs{margin:6px 0 0;font-size:.88rem}.hrs b{font-weight:700}.hrs.appr,.hrs.none{color:var(--mute)}.src{display:inline-block;margin-left:8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.seg .tab{padding:8px 2px;font-size:.78rem}
 .ph{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin:6px 0 4px;background:#0001}.ph[hidden]{display:none}
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap");
+:root{--serif:"Fraunces",Georgia,"Times New Roman",serif;--navy:#14213D;--navy2:#24457a;--gold:#FFC72C}
+.hero{position:relative;margin:12px 0 14px;padding:22px 18px 62px;border-radius:22px;color:#fff;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);overflow:hidden;box-shadow:0 10px 24px -12px rgba(20,33,61,.6)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 80' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%230d1730' d='M0 80V52h24V38h14V26h8V12h4v14h8v12h20V46h18V30h16V18h6V6h3v12h6v12h14V44h22V34h12V22h6V8l3-6 3 6v14h6v12h14v14h26V40h16V28h10V16h6V2h3v14h6v12h12v14h22V36h18V48h20V30h12V20h8v10h14v16h24V38h16V26h6V10h3v16h8v12h18v14h22V44h16V56h14v24z'/%3E%3C/svg%3E") center bottom/cover no-repeat;opacity:.95}
+.hero::before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 38%,transparent 40%);opacity:.9}
+.hero .kick{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);background:var(--gold);border-radius:999px;padding:4px 10px}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:2.5rem;line-height:1.05;margin:12px 0 6px;color:#fff;letter-spacing:-.01em;position:relative}
+.hero .sub{color:#dbe5f5;margin:0;font-size:.95rem;max-width:34ch;position:relative}
+.dayhead h2{font-family:var(--serif);font-weight:800;font-size:1.45rem;letter-spacing:-.01em}
+.name{font-family:var(--serif);font-weight:600;font-size:1.1rem}
+.card{border-radius:18px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,33,61,.06),0 8px 18px -14px rgba(20,33,61,.35);transition:transform .15s}
+.stop{position:relative;padding:14px 14px 14px 16px;border-left:5px solid var(--gold)}
+.stop[data-done=true]{border-left-color:#3aa56b;opacity:.75}
+.eat{border-left:5px solid var(--acc)}
+.tabs{padding:10px 0;backdrop-filter:saturate(1.4) blur(6px)}
+.tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 10px -4px rgba(20,33,61,.6)}
+.seg .tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.main{background:var(--acc);box-shadow:0 4px 10px -4px var(--acc)}
+.hrs{display:inline-block;background:var(--soft);border-radius:10px;padding:5px 9px}
+.hrs.appr,.hrs.none{background:transparent;padding:6px 0 0}
+.key{border-left:5px solid var(--gold);background:var(--soft)}
+.key h3{color:var(--navy)}
+@media (prefers-color-scheme:dark){.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#14213D}.key h3{color:var(--gold)}.hero{background:linear-gradient(160deg,#0d1730,#1b3560)}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Nueva York</h1>
-<p class="sub">27 de diciembre al 2 de enero. Ruta día a día, qué ver, dónde comer y guía para el grupo.</p>
+<header class="hero"><span class="kick">27 dic – 2 ene · 12 viajeros</span><h1>Nueva York</h1><p class="sub">Ruta día a día, qué ver, dónde comer y guía para el grupo.</p></header>
 <div class="tabs" id="tabs"><button class="arrow" id="prev" aria-label="Día anterior">‹</button><div class="row" id="row" role="tablist"></div><button class="arrow" id="next" aria-label="Día siguiente">›</button></div>
 <div class="dayhead" id="dayhead"><h2 id="title"></h2><div id="routes"></div></div>
 <div class="seg" role="tablist"><button class="tab" id="mr" role="tab">Ruta</button><button class="tab" id="ma" role="tab">Agencia</button><button class="tab" id="ms" role="tab">Sugeridos</button><button class="tab" id="me" role="tab">Comer</button><button class="tab" id="mg" role="tab">Guía</button></div>
