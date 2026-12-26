@@ -71,6 +71,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 .hrs{display:inline-block;background:var(--soft);border-radius:10px;padding:5px 9px}
 .hrs.appr,.hrs.none{background:transparent;padding:6px 0 0}
 textarea{width:100%;font:inherit;font-size:.9rem;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.rain{border-left-color:#3b82c4!important}.rain summary{margin:0 0 6px;color:var(--ink);font-weight:700}
 .key{border-left:5px solid var(--gold);background:var(--soft)}
 .key h3{color:var(--navy)}
 @media (prefers-color-scheme:dark){.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#14213D}.key h3{color:var(--gold)}.hero{background:linear-gradient(160deg,#0d1730,#1b3560)}}
@@ -111,6 +112,14 @@ const hv=x=>x.h?(Array.isArray(x.h)?x.h:EX.H[x.h]):EX.H[x.n];
 const hrsEl=(e,loud)=>{if(!e)return loud?el("p",{class:"hrs none"},"Horario: sin comprobar. Abrid «Ver lugar» para verlo en el mapa."):null;const[t,v]=e;return el("p",{class:"hrs"+(v===0?" appr":"")},el("b",{},v===2?"Espacio abierto: ":v===1?"Horario: ":"Horario orientativo: "),t)};
 const RTXT={1:"Ya está en la Ruta",2:"Reservas en la pestaña Comer",0:"No está en la Ruta"};
 const placeCard=x=>el("article",{class:"card"},el("div",{class:"eat"},el("span",{class:"w"},x.k==="c"?"Comer":"Visita"),el("span",{class:"src"},RTXT[x.r]),el("p",{class:"name"},x.n),photo(x.p||x.n),x.d?el("p",{class:"info"},x.d):null,hrsEl(hv(x),true),el("div",{class:"links"},link(gPlace(x.q),"Ver lugar y horario"))));
+const RAIN={
+"2026-12-27":["Quedaos bajo techo y recortad lo de fuera: Bryant Park y la plaza del Rockefeller se ven en cinco minutos.","Grand Central y la catedral de San Patricio son interiores y están en la ruta. Dedicadles más tiempo.","La biblioteca figura cerrada en domingo en su web oficial, así que no cuenta como refugio.","Para la tarde en Times Square: tiendas grandes y la cena en Carmine's, que está al lado."],
+"2026-12-28":["La excursión de la mañana es en vehículo, así que casi no cambia. Confirmad con la agencia si se mantiene con tormenta.","Tras comer en Time Out Market, que es cubierto, saltad Brooklyn Bridge Park y el puente.","Id en metro a Chinatown y Little Italy: Nom Wah Tea Parlor y la cena en Lombardi's os resguardan."],
+"2026-12-29":["El Empire State pierde con niebla o lluvia fuerte: mirad si vuestra entrada de Go City permite cambiar de día antes de ir.","Cerca del hotel tenéis refugios: Eataly Flatiron (7:00–23:00) y la tienda de Harry Potter.","Chelsea Market (7:00–22:00) está a un paseo y también es cubierto.","Dyker Heights con lluvia ligera se disfruta con paraguas. Si es temporal, cenad cerca del hotel y dejadlo."],
+"2026-12-30":["El free tour suele mantenerse con lluvia: llevad impermeable y confirmad con Civitatis.","El Oculus es un interior enorme y conecta con el museo del 11-S (miércoles de 9:00 a 19:00).","Con mal tiempo, saltaos el ferry de Staten Island y cenad en Fraunces Tavern."],
+"2026-12-31":["Cambiad Central Park por el Museo de Historia Natural: abre de 10:00 a 17:30 y la última hora tiene entrada general gratuita con ticket.","Si llueve o hay niebla, el Top of the Rock de las 18:30 apenas dejará ver nada: comprobad el parte antes de subir.","En Times Square no hay refugio para esperar la medianoche. Con tiempo malo, ropa térmica, impermeable y calzado seco, o cenad con calma y volved al hotel."],
+"2027-01-01":["Es el día más fácil: el outlet de Jersey Gardens es cubierto y la comida está arriba.","Solo se moja el tramo hasta Port Authority y la parada del bus.","Si llegáis temprano al hotel, cenad en un restaurante cercano de la pestaña Comer."],
+"2027-01-02":["Sin lluvia pensad en la High Line o el mirador. Con lluvia, Chelsea Market (7:00–22:00) y Mercado Little Spain (11:00–22:00) son interiores.","Calculad con holgura la salida: el conductor llega sobre las 14:15."]};
 const RES=[
 ["Dom 27 dic","09:20 → 11:55","Vuelo Madrid–Nueva York","Salida de Madrid T1 a las 09:20. Llegada a JFK, terminal 4, a las 11:55. La agencia pide estar en el aeropuerto al menos 3 horas antes para facturar.","John F. Kennedy Airport Terminal 4, Queens, NY"],
 ["Lun 28 dic","08:45","Excursión Contrastes VIP","Punto de encuentro: la puerta del hotel, 10-15 min antes. Termina entre las 13 y las 14 h en Dumbo.","INNSiDE by Meliá New York Nomad, 132 W 27th St, New York, NY 10001"],
@@ -145,7 +154,8 @@ function render(){
   }
   if(mode==="r"){
     const keys=KEYS[day.d]||[];
-    list.replaceChildren(keys.length?el("div",{class:"key"},el("h3",{},"Claves del día"),keys.map(k=>el("p",{},k))):null,...day.s.map((s,i)=>{const isDone=done.includes(i);
+    const rain=RAIN[day.d]||[];
+    list.replaceChildren(keys.length?el("div",{class:"key"},el("h3",{},"Claves del día"),keys.map(k=>el("p",{},k))):null,rain.length?el("details",{class:"key rain"},el("summary",{},"Plan B si llueve o hace mucho frío"),rain.map(k=>el("p",{},k))):null,...day.s.map((s,i)=>{const isDone=done.includes(i);
       const box=el("input",{type:"checkbox",class:"chk","aria-label":"Parada hecha: "+s.n,checked:isDone,onchange:e=>{const cur=store.get("done:"+day.d,[]);store.set("done:"+day.d,e.target.checked?[...new Set([...cur,i])]:cur.filter(x=>x!==i));render()}});
       return el("article",{class:"card"},el("div",{class:"stop","data-done":isDone},box,el("div",{class:"body"},
         el("p",{class:"name"},(i+1)+". "+s.n,EX.MINE.includes(s.n)?el("span",{class:"src"},"Sugerido"):null),photo(s.n),el("p",{class:"meta"},meta(s)),hrsEl(EX.H[s.n],false),
