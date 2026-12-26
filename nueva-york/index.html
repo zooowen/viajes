@@ -47,6 +47,7 @@ details summary::-webkit-details-marker{display:none}
 .key{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 12px}.key h3{margin:0 0 6px;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}.key p{margin:0 0 6px;font-size:.93rem}.key p:last-child{margin:0}.g summary{font-size:1.05rem;color:var(--ink);padding:14px;margin:0}.g ul{margin:0;padding:0 14px 14px 32px}.g li{margin:0 0 8px;font-size:.95rem}.note{color:var(--mute);font-size:.82rem;margin-top:18px}
 footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 [hidden]{display:none!important}
+.ph{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin:6px 0 4px;background:#0001}.ph[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -57,7 +58,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 <div class="dayhead" id="dayhead"><h2 id="title"></h2><div id="routes"></div></div>
 <div class="seg" role="tablist"><button class="tab" id="mr" role="tab">Ruta</button><button class="tab" id="me" role="tab">Dónde comer</button><button class="tab" id="mg" role="tab">Guía</button></div>
 <section id="list"></section>
-<p class="note">Los teléfonos y enlaces de reserva son de la investigación previa. En festivos pueden cambiar los horarios y las condiciones: confirmadlo al reservar. Las paradas marcadas se guardan solo en este dispositivo.</p>
+<p class="note">Los teléfonos y enlaces de reserva son de la investigación previa. En festivos pueden cambiar los horarios y las condiciones: confirmadlo al reservar. Las paradas marcadas se guardan solo en este dispositivo. Las fotos vienen de Wikipedia (licencias libres) y se cargan al abrir la página; si un lugar no tiene foto, no se muestra.</p>
 <footer>Abre esta página en Safari y elige Compartir, Añadir a pantalla de inicio para usarla como una app.</footer>
 </main>
 <script>
@@ -76,6 +77,9 @@ const gPlace=q=>"https://www.google.com/maps/search/?api=1&query="+enc(q);
 const routes=day=>{const pts=day.s.map(s=>s.q),out=[];for(let a=0;a<pts.length-1;a+=10){const c=pts.slice(a,a+11);if(c.length<2)break;out.push("https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+enc(c[0])+"&destination="+enc(c[c.length-1])+(c.length>2?"&waypoints="+c.slice(1,-1).map(enc).join("%7C"):""))}return out};
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==="class")e.className=v;else if(n.startsWith("on"))e[n]=v;else if(v!==false&&v!=null)e.setAttribute(n,v===true?"":v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
 const link=(href,txt,cls="btn")=>el("a",{class:cls,href,target:"_blank",rel:"noopener"},txt);
+const WIKI={"Biblioteca NY": "New York Public Library Main Branch", "Bryant Park": "Bryant Park", "Grand Central": "Grand Central Terminal", "Catedral San Patricio": "St. Patrick's Cathedral (Manhattan)", "Rockefeller Center": "Rockefeller Center", "Radio City": "Radio City Music Hall", "Times Square": "Times Square", "Shake Shack Madison Square Park": "Shake Shack", "Eataly Flatiron": "Eataly", "Dumbo, fin del tour": "Dumbo, Brooklyn", "Time Out Market": "Time Out Market", "Brooklyn Bridge Park": "Brooklyn Bridge Park", "Puente de Brooklyn": "Brooklyn Bridge", "Chinatown": "Chinatown, Manhattan", "Little Italy": "Little Italy, Manhattan", "Lombardi's Pizza": "Lombardi's Pizza", "Joe's Shanghai": "Joe's Shanghai", "Nom Wah Tea Parlor": "Nom Wah Tea Parlor", "Empire State": "Empire State Building", "Edificio Flatiron": "Flatiron Building", "Dyker Heights": "Dyker Heights, Brooklyn", "L&B Spumoni Gardens": "L&B Spumoni Gardens", "Toro de Wall Street": "Charging Bull", "Zona Cero y Oculus": "Oculus (World Trade Center)", "Museo del 11-S": "National September 11 Museum", "Ferry a Staten Island": "Staten Island Ferry", "Fraunces Tavern": "Fraunces Tavern", "Russ & Daughters Cafe": "Russ & Daughters", "Katz's Delicatessen": "Katz's Delicatessen", "Keens Steakhouse": "Keens Steakhouse", "The Pond": "The Pond (Central Park)", "Wollman Rink": "Wollman Rink", "Sheep Meadow": "Sheep Meadow", "The Mall y Balto": "The Mall (Central Park)", "Fuente Bethesda": "Bethesda Terrace and Fountain", "Bow Bridge": "Bow Bridge (Central Park)", "Strawberry Fields": "Strawberry Fields (Central Park)", "Tavern on the Green": "Tavern on the Green", "Museo Hist. Natural": "American Museum of Natural History", "Top of the Rock": "30 Rockefeller Plaza", "Becco": "Becco (restaurant)", "Levain Bakery": "Levain Bakery", "Port Authority": "Port Authority Bus Terminal", "Jersey Gardens": "Jersey Gardens", "Ellen's Stardust Diner": "Ellen's Stardust Diner", "Balthazar": "Balthazar (restaurant)", "Junior's": "Junior's (restaurant)", "Vessel y The Edge": "Vessel (structure)", "Mercado Little Spain": "Mercado Little Spain", "The High Line": "High Line", "Chelsea Market": "Chelsea Market", "JFK, terminal 4": "John F. Kennedy International Airport", "Joe's Pizza": "Joe's Pizza"};
+const getThumb=async t=>{const c=store.get("ph:"+t,undefined);if(c!==undefined)return c||null;try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+enc(t)+"?redirect=true");if(!r.ok){store.set("ph:"+t,"");return null}const j=await r.json();const u=(j.thumbnail&&j.thumbnail.source)||"";store.set("ph:"+t,u);return u||null}catch(e){return null}};
+const photo=n=>{const t=WIKI[n];if(!t)return null;const im=el("img",{class:"ph",alt:"Foto de "+n,loading:"lazy",referrerpolicy:"no-referrer",hidden:true});getThumb(t).then(u=>{if(u){im.onload=()=>{im.hidden=false};im.src=u}});return im};
 function render(){
   const day=DAYS[di],done=store.get("done:"+day.d,[]);
   $("row").replaceChildren(...DAYS.map((d,i)=>{const b=el("button",{class:"tab",role:"tab","aria-selected":i===di,onclick:()=>{di=i;render()}},d.l);return b}));
@@ -96,14 +100,14 @@ function render(){
     list.replaceChildren(keys.length?el("div",{class:"key"},el("h3",{},"Claves del día"),keys.map(k=>el("p",{},k))):null,...day.s.map((s,i)=>{const isDone=done.includes(i);
       const box=el("input",{type:"checkbox",class:"chk","aria-label":"Parada hecha: "+s.n,checked:isDone,onchange:e=>{const cur=store.get("done:"+day.d,[]);store.set("done:"+day.d,e.target.checked?[...new Set([...cur,i])]:cur.filter(x=>x!==i));render()}});
       return el("article",{class:"card"},el("div",{class:"stop","data-done":isDone},box,el("div",{class:"body"},
-        el("p",{class:"name"},(i+1)+". "+s.n),el("p",{class:"meta"},meta(s)),
+        el("p",{class:"name"},(i+1)+". "+s.n),photo(s.n),el("p",{class:"meta"},meta(s)),
         s.i?el("details",{},el("summary",{},"Qué ver"),el("p",{class:"info"},s.i)):null,
         el("div",{class:"links"},link(gDir(s),"Cómo llegar (Google)"),link(aDir(s),"Apple Mapas"),link(gPlace(s.q),"Ver lugar")))))}));
   }else{
     const cards=day.e.map(r=>{
       const reserve=r.url?link(r.url,"Reservar en "+r.app,"btn main"):el("span",{class:"meta"},r.num?"Reserva por teléfono":"Sin reserva online");
       const phone=r.num?el("p",{class:"meta"},"Teléfono: ",el("a",{class:"phone",href:"tel:"+r.num.replace(/[^\d+]/g,"")},r.num)):null;
-      return el("article",{class:"card"},el("div",{class:"eat"},el("span",{class:"w"},r.w),el("p",{class:"name"},r.n),el("p",{class:"info"},r.d),phone,el("div",{class:"links"},reserve,link(gPlace(r.q),"Ver en el mapa"))));
+      return el("article",{class:"card"},el("div",{class:"eat"},el("span",{class:"w"},r.w),el("p",{class:"name"},r.n),photo(r.n),el("p",{class:"info"},r.d),phone,el("div",{class:"links"},reserve,link(gPlace(r.q),"Ver en el mapa"))));
     });
     list.replaceChildren(...(cards.length?cards:[el("p",{class:"meta"},"Sin sugerencias para este día.")]));
   }
