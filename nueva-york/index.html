@@ -70,6 +70,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 .btn.main{background:var(--acc);box-shadow:0 4px 10px -4px var(--acc)}
 .hrs{display:inline-block;background:var(--soft);border-radius:10px;padding:5px 9px}
 .hrs.appr,.hrs.none{background:transparent;padding:6px 0 0}
+textarea{width:100%;font:inherit;font-size:.9rem;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .key{border-left:5px solid var(--gold);background:var(--soft)}
 .key h3{color:var(--navy)}
 @media (prefers-color-scheme:dark){.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#14213D}.key h3{color:var(--gold)}.hero{background:linear-gradient(160deg,#0d1730,#1b3560)}}
@@ -81,7 +82,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 <header class="hero"><span class="kick">27 dic – 2 ene · 12 viajeros</span><h1>Nueva York</h1><p class="sub">Ruta día a día, qué ver, dónde comer y guía para el grupo.</p></header>
 <div class="tabs" id="tabs"><button class="arrow" id="prev" aria-label="Día anterior">‹</button><div class="row" id="row" role="tablist"></div><button class="arrow" id="next" aria-label="Día siguiente">›</button></div>
 <div class="dayhead" id="dayhead"><h2 id="title"></h2><div id="routes"></div></div>
-<div class="seg" role="tablist"><button class="tab" id="mr" role="tab">Ruta</button><button class="tab" id="ma" role="tab">Agencia</button><button class="tab" id="ms" role="tab">Sugeridos</button><button class="tab" id="me" role="tab">Comer</button><button class="tab" id="mg" role="tab">Guía</button></div>
+<div class="seg" role="tablist"><button class="tab" id="mr" role="tab">Ruta</button><button class="tab" id="ma" role="tab">Agencia</button><button class="tab" id="ms" role="tab">Sugeridos</button><button class="tab" id="me" role="tab">Comer</button><button class="tab" id="mv" role="tab">Reservas</button><button class="tab" id="mg" role="tab">Guía</button></div>
 <section id="list"></section>
 <p class="note">Los teléfonos y enlaces de reserva son de la investigación previa. Los horarios se consultaron el 26 de diciembre de 2026. En festivos pueden cambiar los horarios y las condiciones: confirmadlo al reservar. Las paradas marcadas se guardan solo en este dispositivo. Las fotos vienen de Wikipedia (licencias libres) y se cargan al abrir la página; si un lugar no tiene foto, no se muestra.</p>
 <footer>Abre esta página en Safari y elige Compartir, Añadir a pantalla de inicio para usarla como una app.</footer>
@@ -110,6 +111,16 @@ const hv=x=>x.h?(Array.isArray(x.h)?x.h:EX.H[x.h]):EX.H[x.n];
 const hrsEl=(e,loud)=>{if(!e)return loud?el("p",{class:"hrs none"},"Horario: sin comprobar. Abrid «Ver lugar» para verlo en el mapa."):null;const[t,v]=e;return el("p",{class:"hrs"+(v===0?" appr":"")},el("b",{},v===2?"Espacio abierto: ":v===1?"Horario: ":"Horario orientativo: "),t)};
 const RTXT={1:"Ya está en la Ruta",2:"Reservas en la pestaña Comer",0:"No está en la Ruta"};
 const placeCard=x=>el("article",{class:"card"},el("div",{class:"eat"},el("span",{class:"w"},x.k==="c"?"Comer":"Visita"),el("span",{class:"src"},RTXT[x.r]),el("p",{class:"name"},x.n),photo(x.p||x.n),x.d?el("p",{class:"info"},x.d):null,hrsEl(hv(x),true),el("div",{class:"links"},link(gPlace(x.q),"Ver lugar y horario"))));
+const RES=[
+["Dom 27 dic","09:20 → 11:55","Vuelo Madrid–Nueva York","Salida de Madrid T1 a las 09:20. Llegada a JFK, terminal 4, a las 11:55. La agencia pide estar en el aeropuerto al menos 3 horas antes para facturar.","John F. Kennedy Airport Terminal 4, Queens, NY"],
+["Lun 28 dic","08:45","Excursión Contrastes VIP","Punto de encuentro: la puerta del hotel, 10-15 min antes. Termina entre las 13 y las 14 h en Dumbo.","INNSiDE by Meliá New York Nomad, 132 W 27th St, New York, NY 10001"],
+["Mar 29 dic","10:00","Mirador del Empire State","Go City ya reservado. Punto de encuentro: el Empire State, a 12 min andando del hotel.","Empire State Building, 20 W 34th St, New York, NY"],
+["Mié 30 dic","10:00","Free tour por Nueva York","Reservado en Civitatis. Punto de encuentro: el Toro de Wall Street, 10 min antes. Dura entre 2 h y media y 3 h.","Charging Bull, Bowling Green, New York, NY"],
+["Mié 30 dic","15:00","Memorial y Museo del 11-S","Go City ya reservado. Punto de encuentro: World Trade Center. La entrada incluye audioguía en español en la aplicación del museo.","9/11 Memorial & Museum, 180 Greenwich St, New York, NY"],
+["Jue 31 dic","18:30","Mirador Top of the Rock","Go City ya reservado. Punto de encuentro: el edificio del Rockefeller Center.","Top of the Rock Observation Deck, 30 Rockefeller Plaza, New York, NY"],
+["Sáb 2 ene","≈14:15","Conductor al aeropuerto y vuelo","El conductor os recoge sobre las 14:15. Vuelo JFK terminal 4 a las 18:20, llegada a Madrid T1 a las 07:20 del 3 de enero.","John F. Kennedy Airport Terminal 4, Queens, NY"]];
+const resCard=(r,i)=>{const k="res:"+i,ta=el("textarea",{id:"res"+i,rows:"2",placeholder:"Localizador o notas (se guardan solo en este móvil)","aria-label":"Notas de "+r[2]});ta.value=store.get(k,"");ta.oninput=()=>store.set(k,ta.value);
+  return el("article",{class:"card"},el("div",{class:"eat"},el("span",{class:"w"},r[0]+" · "+r[1]),el("p",{class:"name"},r[2]),el("p",{class:"info"},r[3]),ta,el("div",{class:"links"},link(gPlace(r[4]),"Ver punto de encuentro"))))};
 function render(){
   const day=DAYS[di],done=store.get("done:"+day.d,[]);
   $("row").replaceChildren(...DAYS.map((d,i)=>{const b=el("button",{class:"tab",role:"tab","aria-selected":i===di,onclick:()=>{di=i;render()}},d.l);return b}));
@@ -118,13 +129,14 @@ function render(){
   $("title").textContent=day.l+" · "+day.t;
   const rs=routes(day);$("routes").replaceChildren(...rs.map((u,k)=>link(u,rs.length>1?"Ruta del día "+(k+1)+"/"+rs.length:"Ruta del día","btn main")));
   $("mr").setAttribute("aria-selected",mode==="r");$("ma").setAttribute("aria-selected",mode==="a");$("ms").setAttribute("aria-selected",mode==="s");$("me").setAttribute("aria-selected",mode==="e");$("mg").setAttribute("aria-selected",mode==="g");
-  $("tabs").hidden=mode==="g";$("dayhead").hidden=mode==="g";
+  $("mv").setAttribute("aria-selected",mode==="v");$("tabs").hidden=mode==="g"||mode==="v";$("dayhead").hidden=mode==="g"||mode==="v";
   const list=$("list");
   if(mode==="g"){
     list.replaceChildren(...GUIDE.map(g=>el("details",{class:"card g",open:g.open},el("summary",{},g.t),el("ul",{},g.items.map(x=>el("li",{},x))))),
       el("p",{class:"note"},"Fuentes: ",link("https://www.mta.info/fares/omny","tarifas del metro (MTA)","phone")," · ",link("https://www.timessquarenyc.org/nye/nye-faq","Nochevieja en Times Square","phone")," · ",link("https://esta.cbp.dhs.gov","ESTA oficial (CBP)","phone"),". Los precios y las normas pueden cambiar: confirmadlos antes de ir."));
     return;
   }
+  if(mode==="v"){list.replaceChildren(el("p",{class:"note"},"Lo contratado y pagado según el documento de la agencia. Las horas son las del documento."),...RES.map(resCard));return}
   if(mode==="a"||mode==="s"){
     const items=mode==="a"?(EX.AG[day.d]||[]):(EX.SUG[day.d]||[]);
     const intro=mode==="a"?"Todo lo que cita la agencia para este día. Cada tarjeta dice si ya está en la Ruta.":"Restaurantes que he añadido yo y que no cita la agencia. Están cerca de donde estaréis ese día.";
@@ -150,8 +162,9 @@ function render(){
 }
 $("prev").onclick=()=>{if(di>0){di--;render();window.scrollTo(0,0)}};
 $("next").onclick=()=>{if(di<DAYS.length-1){di++;render();window.scrollTo(0,0)}};
-$("mr").onclick=()=>{mode="r";render()};$("ma").onclick=()=>{mode="a";render()};$("ms").onclick=()=>{mode="s";render()};$("me").onclick=()=>{mode="e";render()};$("mg").onclick=()=>{mode="g";render();window.scrollTo(0,0)};
+$("mr").onclick=()=>{mode="r";render()};$("ma").onclick=()=>{mode="a";render()};$("ms").onclick=()=>{mode="s";render()};$("me").onclick=()=>{mode="e";render()};$("mv").onclick=()=>{mode="v";render();window.scrollTo(0,0)};$("mg").onclick=()=>{mode="g";render();window.scrollTo(0,0)};
 di=todayIdx();render();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
