@@ -66,6 +66,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:24px}
 .eat{border-left:5px solid var(--acc)}
 .tabs{padding:10px 0;backdrop-filter:saturate(1.4) blur(6px)}
 .tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 10px -4px rgba(20,33,61,.6)}
+.seg{overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}.seg .tab{flex:1 0 auto;padding:8px 9px;font-size:.76rem}
 .seg .tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .btn.main{background:var(--acc);box-shadow:0 4px 10px -4px var(--acc)}
 .hrs{display:inline-block;background:var(--soft);border-radius:10px;padding:5px 9px}
@@ -76,6 +77,18 @@ textarea{width:100%;font:inherit;font-size:.9rem;margin-top:8px;padding:8px 10px
 .key h3{color:var(--navy)}
 @media (prefers-color-scheme:dark){.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#14213D}.key h3{color:var(--gold)}.hero{background:linear-gradient(160deg,#0d1730,#1b3560)}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+
+.gx input,.gx select{width:100%;font:inherit;font-size:1rem;margin-top:6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.gx label{display:block;font-size:.8rem;margin-top:10px;opacity:.75}
+.gx .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gx .big{font-size:2rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.gx .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.gx .bar i{display:block;height:100%;background:var(--coral,#e4572e)}
+.gx .line{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.gx .over{color:#c0392b;font-weight:600}
+.gx button.add,.gx button.sm{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;margin-top:12px}
+.gx button.add{width:100%;background:var(--navy,#14213d);color:#fff;border-color:transparent;font-weight:600}
+.gx button.sm{padding:4px 10px;margin:0;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -83,7 +96,7 @@ textarea{width:100%;font:inherit;font-size:.9rem;margin-top:8px;padding:8px 10px
 <header class="hero"><span class="kick">27 dic – 2 ene · 12 viajeros</span><h1>Nueva York</h1><p class="sub">Ruta día a día, qué ver, dónde comer y guía para el grupo.</p></header>
 <div class="tabs" id="tabs"><button class="arrow" id="prev" aria-label="Día anterior">‹</button><div class="row" id="row" role="tablist"></div><button class="arrow" id="next" aria-label="Día siguiente">›</button></div>
 <div class="dayhead" id="dayhead"><h2 id="title"></h2><div id="routes"></div></div>
-<div class="seg" role="tablist"><button class="tab" id="mr" role="tab">Ruta</button><button class="tab" id="ma" role="tab">Agencia</button><button class="tab" id="ms" role="tab">Sugeridos</button><button class="tab" id="me" role="tab">Comer</button><button class="tab" id="mv" role="tab">Reservas</button><button class="tab" id="mg" role="tab">Guía</button></div>
+<div class="seg" role="tablist"><button class="tab" id="mr" role="tab">Ruta</button><button class="tab" id="ma" role="tab">Agencia</button><button class="tab" id="ms" role="tab">Sugeridos</button><button class="tab" id="me" role="tab">Comer</button><button class="tab" id="mv" role="tab">Reservas</button><button class="tab" id="mx" role="tab">Gastos</button><button class="tab" id="mg" role="tab">Guía</button></div>
 <section id="list"></section>
 <p class="note">Los teléfonos y enlaces de reserva son de la investigación previa. Los horarios se consultaron el 26 de diciembre de 2026. En festivos pueden cambiar los horarios y las condiciones: confirmadlo al reservar. Las paradas marcadas se guardan solo en este dispositivo. Las fotos vienen de Wikipedia (licencias libres) y se cargan al abrir la página; si un lugar no tiene foto, no se muestra.</p>
 <footer>Abre esta página en Safari y elige Compartir, Añadir a pantalla de inicio para usarla como una app.</footer>
@@ -130,6 +143,38 @@ const RES=[
 ["Sáb 2 ene","≈14:15","Conductor al aeropuerto y vuelo","El conductor os recoge sobre las 14:15. Vuelo JFK terminal 4 a las 18:20, llegada a Madrid T1 a las 07:20 del 3 de enero.","John F. Kennedy Airport Terminal 4, Queens, NY"]];
 const resCard=(r,i)=>{const k="res:"+i,ta=el("textarea",{id:"res"+i,rows:"2",placeholder:"Localizador o notas (se guardan solo en este móvil)","aria-label":"Notas de "+r[2]});ta.value=store.get(k,"");ta.oninput=()=>store.set(k,ta.value);
   return el("article",{class:"card"},el("div",{class:"eat"},el("span",{class:"w"},r[0]+" · "+r[1]),el("p",{class:"name"},r[2]),el("p",{class:"info"},r[3]),ta,el("div",{class:"links"},link(gPlace(r[4]),"Ver punto de encuentro"))))};
+const CATS=["Comida","Transporte","Entradas","Compras","Propinas","Otros"];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const usd=n=>"$"+n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
+function gastosView(){
+  const list=$("list");let G=store.get("gastos",[]);const bud=store.get("gastos:budget",0);
+  const total=G.reduce((t,g)=>t+g.a,0);
+  const byCat=CATS.map(c=>[c,G.filter(g=>g.c===c).reduce((t,g)=>t+g.a,0)]).filter(x=>x[1]>0);
+  const dias=[...new Set(G.map(g=>g.d))].sort();
+  const redraw=()=>{gastosView()};
+  const head=el("article",{class:"card gx"},el("div",{class:"eat"},el("span",{class:"w"},"Lo que llevo gastado"),el("p",{class:"big"},usd(total)),
+    bud>0?el("p",{class:"line"},el("span",{},"Presupuesto "+usd(bud)),el("span",{class:total>bud?"over":""},total>bud?"Pasado por "+usd(total-bud):"Quedan "+usd(bud-total))):null,
+    bud>0?el("div",{class:"bar"},el("i",{style:"width:"+Math.min(100,total/bud*100)+"%"})):null));
+  const am=el("input",{id:"g-a",type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"0,00"});
+  const ct=el("select",{id:"g-c"},CATS.map(c=>el("option",{value:c},c)));
+  const dt=el("input",{id:"g-d",type:"date",min:"2026-12-27",max:"2027-01-03"});dt.value=window.__gd||iso(new Date());
+  const nt=el("input",{id:"g-n",type:"text",placeholder:"Qué ha sido (opcional)",maxlength:"60"});
+  const add=el("button",{class:"add",type:"button",onclick:()=>{const a=parseFloat(String(am.value).replace(",","."));if(!(a>0)){am.focus();return}
+    const g=store.get("gastos",[]);g.push({id:Date.now()+Math.random(),d:dt.value||iso(new Date()),c:ct.value,a:Math.round(a*100)/100,n:nt.value.trim()});store.set("gastos",g);window.__gd=dt.value;redraw()}},"Apuntar gasto");
+  const form=el("article",{class:"card gx"},el("div",{class:"eat"},el("span",{class:"w"},"Nuevo gasto (en dólares)"),
+    el("label",{for:"g-a"},"Importe"),am,el("label",{for:"g-c"},"Categoría"),ct,el("label",{for:"g-d"},"Día"),dt,el("label",{for:"g-n"},"Nota"),nt,add));
+  const bi=el("input",{id:"g-b",type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"Sin presupuesto"});if(bud>0)bi.value=bud;
+  bi.onchange=()=>{const v=parseFloat(String(bi.value).replace(",","."));store.set("gastos:budget",v>0?v:0);redraw()};
+  const budget=el("article",{class:"card gx"},el("div",{class:"eat"},el("span",{class:"w"},"Presupuesto del viaje"),el("label",{for:"g-b"},"Total en dólares (opcional)"),bi));
+  const cats=byCat.length?el("article",{class:"card gx"},el("div",{class:"eat"},el("span",{class:"w"},"Por categoría"),byCat.map(([c,v])=>el("div",{},el("p",{class:"line"},el("span",{},c),el("span",{},usd(v))),el("div",{class:"bar"},el("i",{style:"width:"+(v/total*100)+"%"})))))):null;
+  const days=dias.length?el("article",{class:"card gx"},el("div",{class:"eat"},el("span",{class:"w"},"Por día"),dias.map(d=>{const t=G.filter(g=>g.d===d).reduce((x,g)=>x+g.a,0);const dd=DAYS.find(x=>x.d===d);return el("p",{class:"line"},el("span",{},dd?dd.l:d),el("span",{},usd(t)))}),
+    el("p",{class:"line"},el("span",{},"Media por día"),el("span",{},usd(total/dias.length))))):null;
+  const items=G.length?el("article",{class:"card gx"},el("div",{class:"eat"},el("span",{class:"w"},"Gastos apuntados"),G.slice().reverse().map(g=>el("div",{class:"line"},el("span",{},(DAYS.find(x=>x.d===g.d)||{l:g.d}).l+" · "+g.c+(g.n?" · "+g.n:"")),el("span",{},usd(g.a)+" ",el("button",{class:"sm",type:"button","aria-label":"Borrar gasto de "+usd(g.a),onclick:()=>{store.set("gastos",store.get("gastos",[]).filter(x=>x.id!==g.id));redraw()}},"Borrar")))),
+    el("button",{class:"sm",type:"button",style:"margin-top:12px",onclick:e=>{const txt="Día;Categoría;Importe USD;Nota\n"+G.map(g=>[g.d,g.c,g.a.toFixed(2),(g.n||"").replace(/;/g,",")].join(";")).join("\n");
+      const done=ok=>{e.target.textContent=ok?"Copiado":"No se pudo copiar"};
+      try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(x){done(false)}}},"Copiar como tabla"))):null;
+  list.replaceChildren(el("p",{class:"note"},"Solo vosotros veis esto: los gastos se guardan en este móvil y no se comparten ni pasan a otros dispositivos. Si borráis los datos de Safari, se pierden: copiad la tabla de vez en cuando."),head,form,budget,cats,days,items);
+}
 function render(){
   const day=DAYS[di],done=store.get("done:"+day.d,[]);
   $("row").replaceChildren(...DAYS.map((d,i)=>{const b=el("button",{class:"tab",role:"tab","aria-selected":i===di,onclick:()=>{di=i;render()}},d.l);return b}));
@@ -138,13 +183,14 @@ function render(){
   $("title").textContent=day.l+" · "+day.t;
   const rs=routes(day);$("routes").replaceChildren(...rs.map((u,k)=>link(u,rs.length>1?"Ruta del día "+(k+1)+"/"+rs.length:"Ruta del día","btn main")));
   $("mr").setAttribute("aria-selected",mode==="r");$("ma").setAttribute("aria-selected",mode==="a");$("ms").setAttribute("aria-selected",mode==="s");$("me").setAttribute("aria-selected",mode==="e");$("mg").setAttribute("aria-selected",mode==="g");
-  $("mv").setAttribute("aria-selected",mode==="v");$("tabs").hidden=mode==="g"||mode==="v";$("dayhead").hidden=mode==="g"||mode==="v";
+  $("mv").setAttribute("aria-selected",mode==="v");$("mx").setAttribute("aria-selected",mode==="x");$("tabs").hidden=mode==="g"||mode==="v"||mode==="x";$("dayhead").hidden=mode==="g"||mode==="v"||mode==="x";
   const list=$("list");
   if(mode==="g"){
     list.replaceChildren(...GUIDE.map(g=>el("details",{class:"card g",open:g.open},el("summary",{},g.t),el("ul",{},g.items.map(x=>el("li",{},x))))),
       el("p",{class:"note"},"Fuentes: ",link("https://www.mta.info/fares/omny","tarifas del metro (MTA)","phone")," · ",link("https://www.timessquarenyc.org/nye/nye-faq","Nochevieja en Times Square","phone")," · ",link("https://esta.cbp.dhs.gov","ESTA oficial (CBP)","phone"),". Los precios y las normas pueden cambiar: confirmadlos antes de ir."));
     return;
   }
+  if(mode==="x"){gastosView();return}
   if(mode==="v"){list.replaceChildren(el("p",{class:"note"},"Lo contratado y pagado según el documento de la agencia. Las horas son las del documento."),...RES.map(resCard));return}
   if(mode==="a"||mode==="s"){
     const items=mode==="a"?(EX.AG[day.d]||[]):(EX.SUG[day.d]||[]);
@@ -172,7 +218,7 @@ function render(){
 }
 $("prev").onclick=()=>{if(di>0){di--;render();window.scrollTo(0,0)}};
 $("next").onclick=()=>{if(di<DAYS.length-1){di++;render();window.scrollTo(0,0)}};
-$("mr").onclick=()=>{mode="r";render()};$("ma").onclick=()=>{mode="a";render()};$("ms").onclick=()=>{mode="s";render()};$("me").onclick=()=>{mode="e";render()};$("mv").onclick=()=>{mode="v";render();window.scrollTo(0,0)};$("mg").onclick=()=>{mode="g";render();window.scrollTo(0,0)};
+$("mr").onclick=()=>{mode="r";render()};$("ma").onclick=()=>{mode="a";render()};$("ms").onclick=()=>{mode="s";render()};$("me").onclick=()=>{mode="e";render()};$("mv").onclick=()=>{mode="v";render();window.scrollTo(0,0)};$("mx").onclick=()=>{mode="x";render();window.scrollTo(0,0)};$("mg").onclick=()=>{mode="g";render();window.scrollTo(0,0)};
 di=todayIdx();render();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
